@@ -2,5 +2,5 @@ output/download_links.txt
 /output
 scripts/extract_release_downloads.sh
 scripts/extract_release_downloads_cn.sh
+scripts/copy_version_json.sh
 /scripts/output
-/scripts
