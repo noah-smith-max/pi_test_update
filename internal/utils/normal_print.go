@@ -149,11 +149,15 @@ func PrintSubInfo(content string) {
 // totalSize: 总大小
 // speed: 下载速度
 func PrintDownloadInfo(leftContent string, currentSize, totalSize, speed string) {
-	msg := common.Message{
-		Type:    common.MessageTypeSpPrint,
-		Content: fmt.Sprintf("  • %-25s: %-20s %s", leftContent, currentSize+"/"+totalSize, speed),
+	if common.IsMain {
+		fmt.Printf(common.ClearLine+"  • %-25s: %-20s %s\n", leftContent, currentSize+"/"+totalSize, speed)
+	} else {
+		msg := common.Message{
+			Type:    common.MessageTypeSpPrint,
+			Content: fmt.Sprintf("  • %-25s: %-20s %s\n", leftContent, currentSize+"/"+totalSize, speed),
+		}
+		SendProMessage(msg)
 	}
-	SendProMessage(msg)
 }
 
 func PrintSpecialInfo(leftContent string, rightContent string) {
