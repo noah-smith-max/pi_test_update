@@ -161,14 +161,10 @@ func DownloadUpdate(currentDir string, remoteVersion *common.VersionInfo, compon
 		downloadURL = downloadInfo.Windows
 		defaultFileName = fmt.Sprintf("%s.exe", componentType)
 		downloadFileName = fmt.Sprintf("%s.zip", componentType)
-	case "linux":
-		downloadURL = downloadInfo.Linux
-		defaultFileName = string(componentType)
-		downloadFileName = fmt.Sprintf("%s.tar.gz", componentType)
 	case "macos":
 		downloadURL = downloadInfo.MacOS
 		defaultFileName = string(componentType)
-		downloadFileName = fmt.Sprintf("%s.tar.gz", componentType)
+		downloadFileName = fmt.Sprintf("%s.zip", componentType)
 	}
 	fullFilePath := filepath.Join(currentDir, downloadFileName)
 	endFilePath := filepath.Join(currentDir, defaultFileName)

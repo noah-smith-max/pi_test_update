@@ -3,3 +3,4 @@ output/download_links.txt
 scripts/extract_release_downloads.sh
 scripts/extract_release_downloads_cn.sh
 /scripts/output
+/scripts
