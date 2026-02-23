@@ -27,9 +27,9 @@ Detect version information for:
 - unzip (macOS: add execute permission with `chmod +x pi`);
 
 ## Usage
-- run `pi detect dir` to detect project dependencies.
-- run `pi dir` to download sdk and configure project.
-- run `pi build dir` to build the project from source code.
+- run `pi detect /path/to/your/project` to detect project dependencies.
+- run `pi /path/to/your/project` to download sdk and configure project.
+- run `pi build /path/to/your/project` to build the project from source code.
 <img width="1550" height="1262" alt="Image" src="https://github.com/user-attachments/assets/1f39cd73-5f2a-484f-9351-05d5c43459c9" />
 
 ## License
