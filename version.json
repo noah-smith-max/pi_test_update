@@ -3,48 +3,60 @@
     "version_code": 1,
     "version_name": "0.0.1",
     "download": {
-      "windows": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/a9be7ba5-5a66-4915-a8c5-ea56bbdfdc66/4a21b22e-d8c2-4d15-96ad-0b3d07ab3825.zip",
-      "macos": "https://github.com/noah-smith-max/pi_test_update/releases/download/v1.0.4_m/pi_main"
+      "windows": "https://github.com/noah-smith-max/pi_project/releases/download/v-0.0.1/pi_main.exe.zip",
+      "macos": "https://github.com/noah-smith-max/pi_project/releases/download/v-0.0.1/pi_main.zip"
+    },
+    "download_cn": {
+      "windows": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/d135f22f-9391-4fee-83e8-b828821fdd7d/pi_main.exe.zip",
+      "macos": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/b1359fd6-ddb0-4e67-8fe2-9d23708755fc/pi_main.zip"
     }
   },
   "update_info": {
     "version_code": 1,
     "version_name": "0.0.1",
     "download": {
-      "windows": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/47b68040-6330-4485-8555-020ba659f0f1/3aa1f444-a02a-4b8a-bc0a-9e017fe6ac49.zip",
-      "macos": "https://github.com/noah-smith-max/pi_test_update/releases/download/v1.0.4_m/pi_update"
+      "windows": "https://github.com/noah-smith-max/pi_project/releases/download/v-0.0.1/pi_update.exe.zip",
+      "macos": "https://github.com/noah-smith-max/pi_project/releases/download/v-0.0.1/pi_update.zip"
+    },
+    "download_cn": {
+      "windows": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/302521aa-e669-4597-b5de-7938a67544b2/pi_update.exe.zip",
+      "macos": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/d4ebfb34-d5b3-4eaf-9285-45cf55332bc4/pi_update.zip"
     }
   },
   "flutter_info": {
     "version_code": 1,
     "version_name": "0.0.1",
     "download_cn": {
-      "windows": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/c5753bd4-3f38-4a4f-9d8b-edb6d856eeb0/b271c7b3-5bfd-4c5d-b596-f8e841a68b0f.zip",
-      "macos": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/3a481154-8547-4a2d-8190-af7841a733ba/a3ed8170-7115-466f-8e93-74b499d483a1"
+      "windows": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/f75a1364-42fa-44af-ad98-daf6cbdd8ebc/flutter_process.exe.zip",
+      "macos": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/58501a27-f138-4b10-a2d7-1acd80ab8676/flutter_process.zip"
+    },
+    "download": {
+      "windows": "https://github.com/noah-smith-max/pi_project/releases/download/v-0.0.1/flutter_process.exe.zip",
+      "macos": "https://github.com/noah-smith-max/pi_project/releases/download/v-0.0.1/flutter_process.zip"
     }
   },
   "android_info": {
     "version_code": 1,
     "version_name": "0.0.1",
     "download": {
-      "windows": "https://github.com/noah-smith-max/pi_test_update/releases/download/v1.0.4/pi_main.exe",
-      "macos": "https://github.com/noah-smith-max/pi_test_update/releases/download/v1.0.4_c/android_process"
+      "windows": "https://github.com/noah-smith-max/pi_project/releases/download/v-0.0.1/android_process.exe.zip",
+      "macos": "https://github.com/noah-smith-max/pi_project/releases/download/v-0.0.1/android_process.zip"
     },
     "download_cn": {
-      "windows": "https://github.com/noah-smith-max/pi_test_update/releases/download/v1.0.4/pi_main.exe",
-      "macos": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/3a481154-8547-4a2d-8190-af7841a733ba/a3ed8170-7115-466f-8e93-74b499d483a1"
+      "windows": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/16e6c92c-6b80-4900-9547-09c5438ae12e/android_process.exe.zip",
+      "macos": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/c516d217-5c9b-4176-84c4-b1ca9e6469c3/android_process.zip"
     }
   },
   "java_info": {
     "version_code": 1,
     "version_name": "0.0.1",
     "download": {
-      "windows": "https://github.com/noah-smith-max/pi_test_update/releases/download/v1.0.4/pi_main.exe",
-      "macos": "https://github.com/noah-smith-max/pi_test_update/releases/download/v1.0.4_f/flutter_process"
+      "windows": "https://github.com/noah-smith-max/pi_project/releases/download/v-0.0.1/java_process.exe.zip",
+      "macos": "https://github.com/noah-smith-max/pi_project/releases/download/v-0.0.1/java_process.zip"
     },
     "download_cn": {
-      "windows": "https://github.com/noah-smith-max/pi_test_update/releases/download/v1.0.4/pi_main.exe",
-      "macos": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/57b9fb70-e5b4-428c-8e32-fc8351b74bd3/666adf5a-a41b-47b0-a299-a9cfe4a92434"
+      "windows": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/1fdec2af-25ca-4243-a958-78fdda901a27/java_process.exe.zip",
+      "macos": "https://cnb.cool/pi_star/pi_star_repo/-/files/GdEh8K8lB4OsdIonLsoJ9C/b1e7f2c7-bbea-4b74-bae3-dad943452a4e/java_process.zip"
     }
   }
 }
