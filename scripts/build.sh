@@ -96,6 +96,9 @@ if [ $? -ne 0 ]; then
     echo "Failed to compile update"
     exit 1
 fi
+# Clean all files in start/resources directory
+echo "Cleaning files..."
+rm -f cmd/start/resources/* 2>/dev/null
 
 # Create a simplified version.json with only main and update information
 echo "Creating simplified version.json for start..."
@@ -104,6 +107,7 @@ if [ $? -ne 0 ]; then
     echo "Error: Failed to create simplified version.json"
     exit 1
 fi
+
 
 # Copy main and update to start/resources directory
 echo "Copying files to start/resources directory..."
@@ -142,49 +146,50 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-# Create windows versions
-if [ "$1" = "--windows" ]; then
-    echo "Compiling for Windows..."
-    mkdir -p bin/windows 2>/dev/null
-    mkdir -p cmd/start/resources/windows 2>/dev/null
-    
-    # Compile main for Windows
-    GOOS=windows GOARCH=amd64 go build -ldflags "-X main.Version=${MAIN_VERSION} -X main.VersionCode=${MAIN_VERSION_CODE} -X pi/internal/utils.MixpanelToken=${MIXPANEL_TOKEN}" -o bin/windows/pi_main.exe cmd/main/main.go
-    if [ $? -ne 0 ]; then
-        echo "Failed to compile main for Windows"
-        exit 1
-    fi
-    
-    # Compile update for Windows
-    GOOS=windows GOARCH=amd64 go build -ldflags "-X main.Version=${UPDATE_VERSION} -X main.VersionCode=${UPDATE_VERSION_CODE} -X pi/internal/utils.MixpanelToken=${MIXPANEL_TOKEN}" -o bin/windows/pi_update.exe cmd/update/main.go
-    if [ $? -ne 0 ]; then
-        echo "Failed to compile update for Windows"
-        exit 1
-    fi
-    
-    # Copy files for Windows
-    cp bin/windows/pi_main.exe cmd/start/resources/pi_main.exe 2>/dev/null
-    cp bin/windows/pi_update.exe cmd/start/resources/pi_update.exe 2>/dev/null
-    
-    # Create a simplified version.json for Windows
-    jq '{main: .main, update_info: .update_info}' version.json > cmd/start/resources/version.json
-    if [ $? -ne 0 ]; then
-        echo "Error: Failed to create simplified version.json for Windows"
-        exit 1
-    fi
-    
-    # Compile start for Windows
-    GOOS=windows GOARCH=amd64 go build -ldflags "-X pi/internal/utils.MixpanelToken=${MIXPANEL_TOKEN}" -o bin/windows/pi.exe cmd/start/main.go
-    if [ $? -ne 0 ]; then
-        echo "Failed to compile start for Windows"
-        exit 1
-    fi
-    
-    # Compile other modules for Windows
-    GOOS=windows GOARCH=amd64 go build -ldflags "-X main.Version=${ANDROID_VERSION} -X main.VersionCode=${ANDROID_VERSION_CODE} -X pi/internal/utils.MixpanelToken=${MIXPANEL_TOKEN}" -o bin/windows/android_process.exe cmd/android_process/main.go
-    GOOS=windows GOARCH=amd64 go build -ldflags "-X main.Version=${FLUTTER_VERSION} -X main.VersionCode=${FLUTTER_VERSION_CODE} -X pi/internal/utils.MixpanelToken=${MIXPANEL_TOKEN}" -o bin/windows/flutter_process.exe cmd/flutter_process/main.go
-    GOOS=windows GOARCH=amd64 go build -ldflags "-X main.Version=${JAVA_VERSION} -X main.VersionCode=${JAVA_VERSION_CODE} -X pi/internal/utils.MixpanelToken=${MIXPANEL_TOKEN}" -o bin/windows/java_process.exe cmd/java_process/main.go
+echo "Compiling for Windows..."
+
+# Compile main for Windows
+GOOS=windows GOARCH=amd64 go build -ldflags "-X main.Version=${MAIN_VERSION} -X main.VersionCode=${MAIN_VERSION_CODE} -X pi/internal/utils.MixpanelToken=${MIXPANEL_TOKEN}" -o bin/pi_main.exe cmd/main/main.go
+if [ $? -ne 0 ]; then
+    echo "Failed to compile main for Windows"
+    exit 1
 fi
+
+# Compile update for Windows
+GOOS=windows GOARCH=amd64 go build -ldflags "-X main.Version=${UPDATE_VERSION} -X main.VersionCode=${UPDATE_VERSION_CODE} -X pi/internal/utils.MixpanelToken=${MIXPANEL_TOKEN}" -o bin/pi_update.exe cmd/update/main.go
+if [ $? -ne 0 ]; then
+    echo "Failed to compile update for Windows"
+    exit 1
+fi
+
+# Clean pi_main and pi_update files for Windows
+echo "Cleaning pi_main and pi_update files for Windows..."
+rm -f cmd/start/resources/pi_main 2>/dev/null
+rm -f cmd/start/resources/pi_update 2>/dev/null
+
+# Copy files for Windows
+echo "Copying files for Windows..."
+cp bin/pi_main.exe cmd/start/resources/pi_main.exe 2>/dev/null
+cp bin/pi_update.exe cmd/start/resources/pi_update.exe 2>/dev/null
+
+# Create a simplified version.json for Windows
+jq '{main: .main, update_info: .update_info}' version.json > cmd/start/resources/version.json
+if [ $? -ne 0 ]; then
+    echo "Error: Failed to create simplified version.json for Windows"
+    exit 1
+fi
+
+# Compile start for Windows
+GOOS=windows GOARCH=amd64 go build -ldflags "-X pi/internal/utils.MixpanelToken=${MIXPANEL_TOKEN}" -o bin/pi.exe cmd/start/main.go
+if [ $? -ne 0 ]; then
+    echo "Failed to compile start for Windows"
+    exit 1
+fi
+
+# Compile other modules for Windows
+GOOS=windows GOARCH=amd64 go build -ldflags "-X main.Version=${ANDROID_VERSION} -X main.VersionCode=${ANDROID_VERSION_CODE} -X pi/internal/utils.MixpanelToken=${MIXPANEL_TOKEN}" -o bin/android_process.exe cmd/android_process/main.go
+GOOS=windows GOARCH=amd64 go build -ldflags "-X main.Version=${FLUTTER_VERSION} -X main.VersionCode=${FLUTTER_VERSION_CODE} -X pi/internal/utils.MixpanelToken=${MIXPANEL_TOKEN}" -o bin/flutter_process.exe cmd/flutter_process/main.go
+GOOS=windows GOARCH=amd64 go build -ldflags "-X main.Version=${JAVA_VERSION} -X main.VersionCode=${JAVA_VERSION_CODE} -X pi/internal/utils.MixpanelToken=${MIXPANEL_TOKEN}" -o bin/java_process.exe cmd/java_process/main.go
 
 echo "All files compiled successfully!"
 echo "Generated files: " 
@@ -195,12 +200,11 @@ echo "- bin/pi (with embedded pi_main, pi_update and version.json)"
 echo "- bin/pi_update (Version: ${UPDATE_VERSION}, Code: ${UPDATE_VERSION_CODE})" 
 echo "- bin/pi_main (Version: ${MAIN_VERSION}, Code: ${MAIN_VERSION_CODE})"
 
-if [ "$1" = "--windows" ]; then
-    echo "Windows files: "
-    echo "- bin/windows/android_process.exe"
-    echo "- bin/windows/flutter_process.exe"
-    echo "- bin/windows/java_process.exe"
-    echo "- bin/windows/pi.exe"
-    echo "- bin/windows/pi_update.exe"
-    echo "- bin/windows/pi_main.exe"
-fi
+echo "Windows files: "
+echo "- bin/android_process.exe"
+echo "- bin/flutter_process.exe"
+echo "- bin/java_process.exe"
+echo "- bin/pi.exe"
+echo "- bin/pi_update.exe"
+echo "- bin/pi_main.exe"
+
