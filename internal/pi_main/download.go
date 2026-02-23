@@ -3,8 +3,6 @@ package pi_main
 import (
 	"encoding/json"
 	"fmt"
-	"io"
-	"net/http"
 	"os"
 	"path/filepath"
 	"pi/internal/common"
@@ -170,7 +168,8 @@ func DownloadUpdate(currentDir string, remoteVersion *common.VersionInfo, compon
 	endFilePath := filepath.Join(currentDir, defaultFileName)
 	common.Log.Infof("Downloading update from %s\n", downloadURL)
 	// unsupport download by download.StartDownload, need use http.Get
-	if err := downloadFile(downloadURL, fullFilePath); err != nil {
+
+	if err := utils.DownloadProcFile(downloadURL, fullFilePath); err != nil {
 		return "", fmt.Errorf("failed to download update: %w", err)
 	}
 	_, err := utils.UnzipAndEnsureFileName(fullFilePath, currentDir,
@@ -180,27 +179,6 @@ func DownloadUpdate(currentDir string, remoteVersion *common.VersionInfo, compon
 	}
 	utils.PrintInstall(GetDesc(componentType), version.VersionName)
 	return endFilePath, nil
-}
-
-func downloadFile(url, filepath string) error {
-	resp, err := http.Get(url)
-	if err != nil {
-		return fmt.Errorf("failed to download file: %w", err)
-	}
-	defer resp.Body.Close()
-
-	out, err := os.Create(filepath)
-	if err != nil {
-		return fmt.Errorf("failed to create file: %w", err)
-	}
-	defer out.Close()
-
-	_, err = io.Copy(out, resp.Body)
-	if err != nil {
-		return fmt.Errorf("failed to write file: %w", err)
-	}
-
-	return nil
 }
 
 // updateLocalVersionInfo updates local version.json file

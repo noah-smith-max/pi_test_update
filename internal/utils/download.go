@@ -363,7 +363,34 @@ func cleanupStatusFile(fileName string) {
 	}
 }
 
+func DownloadProcFile(url, filepath string) error {
+	if intervalTime.IsZero() {
+		intervalTime = time.Now()
+	}
+	resp, err := http.Get(url)
+	if err != nil {
+		return fmt.Errorf("failed to download file: %w", err)
+	}
+	defer resp.Body.Close()
+
+	out, err := os.Create(filepath)
+	if err != nil {
+		return fmt.Errorf("failed to create file: %w", err)
+	}
+	defer out.Close()
+
+	_, err = io.Copy(out, resp.Body)
+	if err != nil {
+		return fmt.Errorf("failed to write file: %w", err)
+	}
+
+	return nil
+}
+
 func DownloadFile(config DownloadConfig, name, version string) error {
+	if intervalTime.IsZero() {
+		intervalTime = time.Now()
+	}
 	// Get base output path
 	baseOutputPath := config.OutputPath
 	fileName := baseOutputPath

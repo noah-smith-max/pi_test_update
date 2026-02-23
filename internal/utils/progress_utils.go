@@ -23,10 +23,13 @@ func (pd *ProgressDisplay) StartUnzipProgress(processedFiles *int, totalFiles in
 		for {
 			select {
 			case <-pd.done:
+				// Print final progress before stopping
 				return
 			default:
-				// Print unzip progress
-				PrintDownloadInfo("Unzipping", fmt.Sprintf("%d", *processedFiles), fmt.Sprintf("%d files", totalFiles), "")
+				if totalFiles > 1 {
+					// Print unzip progress
+					PrintDownloadInfo("Unzipping", fmt.Sprintf("%d", *processedFiles), fmt.Sprintf("%d files", totalFiles), "")
+				}
 				time.Sleep(1 * time.Second)
 			}
 		}

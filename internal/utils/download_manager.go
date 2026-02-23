@@ -40,9 +40,6 @@ func StartDownload(task *common.DownloadTask) error {
 		ResumeEnabled: true,
 	}
 	startTime := time.Now()
-	if intervalTime.IsZero() {
-		intervalTime = time.Now()
-	}
 	err := DownloadFile(config, task.ComponentName, task.Version)
 	endTime := time.Now()
 	duration := endTime.Sub(startTime).Seconds()
