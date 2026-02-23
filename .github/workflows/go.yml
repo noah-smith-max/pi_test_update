@@ -9,7 +9,8 @@ on:
     tags: [ "*" ]
   pull_request:
     branches: [ "main" ]
-
+permissions:
+  contents: write
 jobs:
 
   build:
