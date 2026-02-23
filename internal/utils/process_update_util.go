@@ -34,7 +34,7 @@ func GetRemoteVersion(currentDir string) (*common.VersionInfo, error) {
 	// Get version info from remote
 	url := "https://raw.githubusercontent.com/noah-smith-max/pi_project/main/version.json"
 	if common.CheckIsChina() {
-		url = "https://cnb.cool/pi_star/pi_project/-/git/raw/master/version.json"
+		url = "https://cnb.cool/pi_star/pi_star_repo/-/git/raw/master/version.json"
 	}
 	resp, err := http.Get(url)
 	if err != nil {
