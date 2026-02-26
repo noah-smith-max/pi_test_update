@@ -10,8 +10,8 @@ import (
 	"strings"
 )
 
-// ParseVersionConstraint 解析版本约束字符串，提取版本号
-// 支持以下格式：
+// ParseVersionConstraint parses version constraint string and extracts version number
+// Supports the following formats:
 // - ">=3.24.0" -> "3.24.0"
 // - ">=3.24.0 <4.0.0" -> "3.24.0"
 // - "3.24.0" -> "3.24.0"
@@ -24,34 +24,34 @@ import (
 // - "^3.24.0 <4.0.0" -> "3.24.0"
 // - "~3.24.0 <4.0.0" -> "3.24.0"
 // - ">3.24.0 <4.0.0" -> "3.24.0"
-// 返回解析后的版本号，如果解析失败则返回空字符串
+// Returns parsed version number, or empty string if parsing fails
 func ParseVersionConstraint(version string) string {
 	if version == "" {
 		return ""
 	}
 
-	// 去除首尾空格和引号
+	// Remove leading/trailing whitespace and quotes
 	version = strings.TrimSpace(version)
 	version = strings.Trim(version, "\"'")
 
-	// Handle caret (^) 约束
+	// Handle caret (^) constraint
 	if after, ok := strings.CutPrefix(version, "^"); ok {
 		version = after
 	}
 
-	// Handle tilde (~) 约束
+	// Handle tilde (~) constraint
 	if after, ok := strings.CutPrefix(version, "~"); ok {
 		version = after
 	}
 
-	// Check是否有范围约束（包含空格，如 "3.24.0 <4.0.0"）
+	// Check if there's range constraint (contains space, e.g., "3.24.0 <4.0.0")
 	if strings.Contains(version, " ") {
-		// 提取第一个版本号
+		// Extract first version number
 		parts := strings.Fields(version)
 		if len(parts) > 0 {
-			// 第一个部分可能是版本号或带约束的版本号
+			// First part might be version number or version number with constraint
 			firstPart := parts[0]
-			// 如果第一个部分包含操作符，提取版本号
+			// If first part contains operator, extract version number
 			if strings.Contains(firstPart, ">=") {
 				firstPart = strings.TrimSpace(strings.Split(firstPart, ">=")[1])
 			} else if strings.Contains(firstPart, ">") {
@@ -64,56 +64,56 @@ func ParseVersionConstraint(version string) string {
 			version = firstPart
 		}
 	} else {
-		// Handle >= 约束
+		// Handle >= constraint
 		if strings.Contains(version, ">=") {
 			version = strings.TrimSpace(strings.Split(version, ">=")[1])
 		}
 
-		// Handle > 约束（在>=之后处理，避免误判）
+		// Handle > constraint (handle after >= to avoid misjudgment)
 		if strings.Contains(version, ">") && !strings.Contains(version, ">=") {
 			version = strings.TrimSpace(strings.Split(version, ">")[1])
 		}
 
-		// Handle <= 约束
+		// Handle <= constraint
 		if strings.Contains(version, "<=") {
 			version = strings.TrimSpace(strings.Split(version, "<=")[1])
 		}
 
-		// Handle < 约束（在<=之后处理，避免误判）
+		// Handle < constraint (handle after <= to avoid misjudgment)
 		if strings.Contains(version, "<") && !strings.Contains(version, "<=") {
 			version = strings.TrimSpace(strings.Split(version, "<")[1])
 		}
 	}
 
-	// 去除可能的引号
+	// Remove possible quotes
 	version = strings.Trim(version, "\"'")
 
 	return version
 }
 
-// IsFlutterLibProject 检测Flutter项目是否是lib项目
-// 检测标准：没有android和ios目录
+// IsFlutterLibProject detects if a Flutter project is a lib project
+// Detection criteria: no android and ios directories
 func IsFlutterLibProject(projectPath string) bool {
-	// Checkandroid目录是否存在
+	// Check if android directory exists
 	androidDir := filepath.Join(projectPath, "android")
 	if _, err := os.Stat(androidDir); !os.IsNotExist(err) {
-		// 存在android目录，不是lib项目
+		// Android directory exists, not a lib project
 		return false
 	}
 
-	// Checkios目录是否存在
+	// Check if ios directory exists
 	iosDir := filepath.Join(projectPath, "ios")
 	if _, err := os.Stat(iosDir); !os.IsNotExist(err) {
-		// 存在ios目录，不是lib项目
+		// iOS directory exists, not a lib project
 		return false
 	}
 
-	// 没有android和ios目录，但存在pubspec.yaml文件，是lib项目
+	// No android and ios directories, but pubspec.yaml exists, it's a lib project
 	return true
 }
 
-// IsFlutterProject 判断是否为Flutter项目
-// Check是否同时存在pubspec.yaml文件和lib目录
+// IsFlutterProject determines if it's a Flutter project
+// Checks if both pubspec.yaml file and lib directory exist
 func IsFlutterProject(projectPath string) bool {
 	pubspecPath := filepath.Join(projectPath, "pubspec.yaml")
 	if _, err := os.Stat(pubspecPath); err == nil {
@@ -135,17 +135,17 @@ func IsFlutterProject(projectPath string) bool {
 		return true
 	}
 
-	// Check子文件夹，查找包含pubspec.yaml和lib文件夹的子目录
+	// Check subfolders for directories containing both pubspec.yaml and lib folder
 	entries, err := os.ReadDir(projectPath)
 	if err == nil {
 		for _, entry := range entries {
 			if entry.IsDir() {
 				subDirPath := filepath.Join(projectPath, entry.Name())
-				// Skipapi目录，已经检查过了
+				// Skip api directory, already checked
 				if entry.Name() == "api" {
 					continue
 				}
-				// Check子目录中是否同时存在pubspec.yaml和lib文件夹
+				// Check if both pubspec.yaml and lib folder exist in subdirectory
 				subPubspecPath := filepath.Join(subDirPath, "pubspec.yaml")
 				subLibDir := filepath.Join(subDirPath, "lib")
 				if _, err := os.Stat(subPubspecPath); err == nil {
@@ -160,14 +160,14 @@ func IsFlutterProject(projectPath string) bool {
 	return false
 }
 
-// DetectDartInfo 检测Flutter项目
+// DetectDartInfo detects Flutter project
 func DetectDartInfo() (common.FlutterInfo, error) {
 	info := common.FlutterInfo{
 		ProjectPath: common.OutputProject.Flutter.Dir,
 	}
 	err := error(nil)
 	contentStr := ""
-	// 主工程不需要编译,使用子工程依赖版本
+	// Main project doesn't need compilation, use subproject dependency versions
 	if contentStr, err = getMainInfo(); err != nil {
 		return info, err
 	}
@@ -191,7 +191,7 @@ func DetectDartInfo() (common.FlutterInfo, error) {
 		}
 	}
 
-	// 提取flutter_lints和web相关依赖版本，并获取对应的dart版本
+	// Extract flutter_lints and web related dependency versions, and get corresponding dart version
 	updateDartVersionFromPackage(contentStr, common.PackageFlutterLints, &info)
 	updateDartVersionFromPackage(contentStr, common.PackageWeb, &info)
 	updateDartVersionFromPackage(contentStr, common.PackageSharedP, &info)
@@ -239,8 +239,8 @@ func getLibInfo() (string, error) {
 func getDartAndFlutterVersion(contentStr string) common.FlutterInfo {
 	info := common.FlutterInfo{
 		ProjectPath:    common.OutputProject.Flutter.Dir,
-		DartVersion:    "3.16.0", // 默认版本
-		FlutterVersion: "3.24.0", // 默认版本
+		DartVersion:    "",
+		FlutterVersion: "",
 	}
 	if strings.Contains(contentStr, "environment:") {
 		lines := strings.Split(contentStr, "\n")
@@ -249,60 +249,60 @@ func getDartAndFlutterVersion(contentStr string) common.FlutterInfo {
 		for _, line := range lines {
 			trimmedLine := strings.TrimSpace(line)
 
-			// 检测是否进入environment块
+			// Check if entering environment block
 			if trimmedLine == "environment:" {
 				inEnvironmentBlock = true
 				continue
 			}
 
-			// 如果在environment块内，查找sdk行
+			// If in environment block, look for sdk line
 			if inEnvironmentBlock && strings.HasPrefix(trimmedLine, "sdk:") {
-				// 提取sdk版本号
+				// Extract sdk version number
 				parts := strings.SplitN(trimmedLine, ":", 2)
 				if len(parts) >= 2 {
 					version := strings.Trim(strings.TrimSpace(parts[1]), "\"'")
-					// 去除注释部分
+					// Remove comment part
 					if commentIndex := strings.Index(version, "#"); commentIndex != -1 {
 						version = strings.TrimSpace(version[:commentIndex])
 					}
 					version = strings.TrimSpace(version)
 					if version != "" {
-						// Handle版本号，获取最小和最大版本号
+						// Handle version number, get minimum and maximum version numbers
 						minVersion := processVersionConstraint(version)
-						// 保留原始版本信息用于显示
+						// Keep original version information for display
 						info.DartVersion = minVersion
 					}
 				}
 			}
 
-			// 如果在environment块内，查找flutter行
+			// If in environment block, look for flutter line
 			//   flutter: 3.41.2 # update `.fvmrc` config
 			if inEnvironmentBlock && strings.HasPrefix(trimmedLine, "flutter:") {
-				// 提取flutter版本号
+				// Extract flutter version number
 				parts := strings.SplitN(trimmedLine, ":", 2)
 				if len(parts) >= 2 {
-					// 去除前后空格和引号
+					// Remove leading/trailing whitespace and quotes
 					versionPart := strings.Trim(strings.TrimSpace(parts[1]), "\"'")
-					// 去除空格后的部分（包括注释）
+					// Remove part after space (including comment)
 					if spaceIndex := strings.Index(versionPart, " "); spaceIndex != -1 {
 						versionPart = versionPart[:spaceIndex]
 					}
-					// 去除注释部分
+					// Remove comment part
 					if commentIndex := strings.Index(versionPart, "#"); commentIndex != -1 {
 						versionPart = versionPart[:commentIndex]
 					}
-					// 再次去除前后空格，确保版本号干净
+					// Remove leading/trailing whitespace again to ensure clean version number
 					versionPart = strings.TrimSpace(versionPart)
 					if versionPart != "" {
-						// Handle版本号，获取最小和最大版本号
+						// Handle version number, get minimum and maximum version numbers
 						minVersion := processVersionConstraint(versionPart)
-						// 保留原始版本信息用于显示
+						// Keep original version information for display
 						info.FlutterVersion = minVersion
 					}
 				}
 			}
 
-			// 如果遇到非缩进行，认为environment块结束
+			// If encountering non-indented line, consider environment block ended
 			if inEnvironmentBlock && trimmedLine != "" && !strings.HasPrefix(line, " ") && !strings.HasPrefix(line, "\t") {
 				break
 			}
@@ -311,15 +311,15 @@ func getDartAndFlutterVersion(contentStr string) common.FlutterInfo {
 	return info
 }
 
-// getDartVersionFromPackage 根据包名和版本获取对应的dart版本
+// getDartVersionFromPackage gets corresponding dart version based on package name and version
 func getDartVersionFromPackage(packageName, packageVersion string) string {
-	// 将版本号转换成5位数字
+	// Convert version number to 5-digit number
 	versionNum := utils.ConvertVersionToNumber(packageVersion)
-	// 根据包名和版本号返回对应的dart版本
+	// Return corresponding dart version based on package name and version
 	switch packageName {
 	case common.PackageFlutterLints:
-		// flutter_lints包版本对应关系
-		// 参考：https://github.com/flutter/packages/blob/main/packages/flutter_lints/CHANGELOG.md
+		// flutter_lints package version mapping
+		// Reference: https://github.com/flutter/packages/blob/main/packages/flutter_lints/CHANGELOG.md
 		if versionNum >= 10000 && versionNum < 20000 {
 			return "2.17.0"
 		}
@@ -340,8 +340,8 @@ func getDartVersionFromPackage(packageName, packageVersion string) string {
 		}
 		return ""
 	case common.PackageWeb:
-		// web包版本对应关系
-		// 参考：https://pub.dev/packages/web/versions
+		// web package version mapping
+		// Reference: https://pub.dev/packages/web/versions
 		if versionNum >= 10000 {
 			return "3.4.0"
 		}
@@ -350,8 +350,8 @@ func getDartVersionFromPackage(packageName, packageVersion string) string {
 		}
 		return ""
 	case common.PackageSharedP:
-		// shared_preferences包版本对应关系
-		// 参考：https://pub.dev/packages/shared_preferences/versions
+		// shared_preferences package version mapping
+		// Reference: https://pub.dev/packages/shared_preferences/versions
 		return GetSharedPV(versionNum)
 	default:
 		return ""
@@ -414,7 +414,7 @@ func GetSharedPV(versionNum int) string {
 	return ""
 }
 
-// extractDartVersionFromPackage 从pubs		pec.yaml中提取指定包的版本，并返回对应的dart版本
+// extractDartVersionFromPackage extracts specified package version from pubspec.yaml and returns corresponding dart version
 func extractDartVersionFromPackage(contentStr, packageName string) string {
 	lines := strings.Split(contentStr, "\n")
 	inDependenciesBlock := false
@@ -423,38 +423,38 @@ func extractDartVersionFromPackage(contentStr, packageName string) string {
 	for _, line := range lines {
 		trimmedLine := strings.TrimSpace(line)
 
-		// 检测是否进入dependencies块
+		// Check if entering dependencies block
 		if trimmedLine == "dependencies:" {
 			inDependenciesBlock = true
 			inDevDependenciesBlock = false
 			continue
 		}
 
-		// 检测是否进入dev_dependencies块
+		// Check if entering dev_dependencies block
 		if trimmedLine == "dev_dependencies:" {
 			inDevDependenciesBlock = true
 			inDependenciesBlock = false
 			continue
 		}
 
-		// Check是否有指定的包
+		// Check if specified package exists
 		if inDependenciesBlock || inDevDependenciesBlock {
 			if strings.HasPrefix(trimmedLine, packageName+":") {
-				// 提取包版本号
+				// Extract package version number
 				parts := strings.SplitN(trimmedLine, ":", 2)
 				if len(parts) >= 2 {
 					version := strings.Trim(strings.TrimSpace(parts[1]), "\"'")
 					if version != "" {
-						// 移除^前缀
+						// Remove ^ prefix
 						version = strings.TrimPrefix(version, "^")
-						// 获取对应的dart版本
+						// Get corresponding dart version
 						return getDartVersionFromPackage(packageName, version)
 					}
 				}
 			}
 		}
 
-		// 如果遇到非缩进行，认为块结束
+		// If encountering non-indented line, consider block ended
 		if (inDependenciesBlock || inDevDependenciesBlock) && trimmedLine != "" && !strings.HasPrefix(line, " ") && !strings.HasPrefix(line, "\t") {
 			break
 		}
@@ -463,13 +463,13 @@ func extractDartVersionFromPackage(contentStr, packageName string) string {
 	return ""
 }
 
-// updateDartVersionFromPackage 从pubspec.yaml中提取指定包的版本，并更新DartInfo
+// updateDartVersionFromPackage extracts specified package version from pubspec.yaml and updates DartInfo
 func updateDartVersionFromPackage(contentStr, packageName string, info *common.FlutterInfo) {
 	dartVersion := extractDartVersionFromPackage(contentStr, packageName)
 	if dartVersion != "" {
-		// 与原dart版本比较，取大值
+		// Compare with original dart version, take the larger value
 		if CompareVersions(dartVersion, info.DartVersion) > 0 {
-			// 更新dart版本显示
+			// Update dart version display
 			info.DartVersion = dartVersion
 		}
 	}
@@ -486,17 +486,17 @@ func CompareVersions(v1, v2 string) int {
 	return 0
 }
 
-// processVersionConstraint 处理版本约束
-// 对于固定版本号（如 "3.3.4"），返回最小版本号为3.3.4，最大版本号为4.0.0
-// 对于范围版本号（如 ">=3.3.4 <4.0.0"），解析并返回最小和最大版本号
-// 对于^前缀版本号（如 "^3.10.0"），等价于 ">=3.10.0 <4.0.0"
+// processVersionConstraint processes version constraint
+// For fixed version numbers (e.g., "3.3.4"), returns minimum version 3.3.4
+// For range version numbers (e.g., ">=3.3.4 <4.0.0"), parses and returns minimum version
+// For caret-prefixed version numbers (e.g., "^3.10.0"), equivalent to ">=3.10.0 <4.0.0"
 func processVersionConstraint(version string) (minVersion string) {
-	// 默认值
+	// Default value
 	minVersion = ""
 
-	// Check是否已经是范围版本号
+	// Check if it's already a range version
 	if strings.Contains(version, ">=") && strings.Contains(version, "<") {
-		// Handle形如 ">=3.3.4 <4.0.0" 的范围版本号
+		// Handle range version like ">=3.3.4 <4.0.0"
 		parts := strings.Fields(version)
 		if len(parts) >= 2 {
 			if strings.HasPrefix(parts[0], ">=") {
@@ -504,22 +504,22 @@ func processVersionConstraint(version string) (minVersion string) {
 			}
 		}
 	} else if strings.HasPrefix(version, ">=") {
-		// 只有最小版本号
+		// Only minimum version
 		minVersion = strings.TrimPrefix(version, ">=")
 	} else if strings.HasPrefix(version, "^") {
-		// Handle^前缀版本号，如^3.10.0
-		// 去除^前缀
+		// Handle caret-prefixed version like ^3.10.0
+		// Remove caret prefix
 		minVersion = strings.TrimPrefix(version, "^")
 	} else {
-		// 固定版本号处理
+		// Handle fixed version
 		minVersion = version
 	}
 
 	return minVersion
 }
 
-// ExtractFlutterVersionFromLock 从pubspec.lock文件中提取Flutter版本
-// 返回Flutter版本字符串，如果提取失败则返回空字符串
+// ExtractFlutterVersionFromLock extracts Flutter version from pubspec.lock file
+// Returns Flutter version string, or empty string if extraction fails
 func ExtractFlutterVersionFromLock(projectPath string) string {
 	pubspecLockPath := filepath.Join(projectPath, "pubspec.lock")
 	if _, err := os.Stat(pubspecLockPath); os.IsNotExist(err) {
@@ -539,15 +539,15 @@ func ExtractFlutterVersionFromLock(projectPath string) string {
 	for _, line := range lines {
 		trimmedLine := strings.TrimSpace(line)
 
-		// 检测是否进入sdks块
+		// Check if entering sdks block
 		if trimmedLine == "sdks:" {
 			inSdksSection = true
 			continue
 		}
 
-		// 如果在sdks块内，查找flutter行
+		// If in sdks block, look for flutter line
 		if inSdksSection && strings.HasPrefix(trimmedLine, "flutter:") {
-			// 提取flutter版本号
+			// Extract flutter version number
 			parts := strings.SplitN(trimmedLine, ":", 2)
 			if len(parts) >= 2 {
 				version := strings.Trim(strings.TrimSpace(parts[1]), "\"'")
@@ -557,9 +557,9 @@ func ExtractFlutterVersionFromLock(projectPath string) string {
 			}
 		}
 
-		// 如果在sdks块内，查找dart行
+		// If in sdks block, look for dart line
 		if inSdksSection && strings.HasPrefix(trimmedLine, "dart:") {
-			// 提取dart版本号
+			// Extract dart version number
 			parts := strings.SplitN(trimmedLine, ":", 2)
 			if len(parts) >= 2 {
 				version := strings.Trim(strings.TrimSpace(parts[1]), "\"'")
@@ -569,20 +569,20 @@ func ExtractFlutterVersionFromLock(projectPath string) string {
 			}
 		}
 
-		// 如果遇到非缩进行，认为sdks块结束
+		// If encountering non-indented line, consider sdks block ended
 		if inSdksSection && trimmedLine != "" && !strings.HasPrefix(line, " ") && !strings.HasPrefix(line, "\t") {
 			break
 		}
 	}
 
-	// 简化版本号表示，只保留主要的Flutter版本部分
-	// 例如：3.18.0-18.0.pre.54 -> 3.18.0
+	// Simplify version representation, only keep main Flutter version part
+	// Example: 3.18.0-18.0.pre.54 -> 3.18.0
 	if flutterVersion != "" {
 		if idx := strings.Index(flutterVersion, "-"); idx != -1 {
 			flutterVersion = flutterVersion[:idx]
 		}
 	}
-	// 如果没有flutter版本，但有dart版本，则从dart版本推断flutter版本
+	// If no Flutter version but has Dart version, infer Flutter version from Dart version
 	if dartVersion != "" {
 		dartVersionNum := ConvertStringVersionToNumber(dartVersion)
 		flutterVersionNum := GetFlutterVersionsByDartNumber(dartVersionNum)
@@ -595,8 +595,8 @@ func ExtractFlutterVersionFromLock(projectPath string) string {
 	return flutterVersion
 }
 
-// ExtractGradleVersion 从Flutter项目的android目录中提取Gradle版本号
-// 返回Gradle版本字符串，如果提取失败则返回空字符串
+// ExtractGradleVersion extracts Gradle version from android directory of Flutter project
+// Returns Gradle version string, or empty string if extraction fails
 func ExtractGradleVersion(androidDir string) string {
 	propertiesPath := filepath.Join(androidDir, "gradle", "wrapper", "gradle-wrapper.properties")
 

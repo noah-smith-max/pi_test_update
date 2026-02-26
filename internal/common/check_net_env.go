@@ -51,6 +51,6 @@ func checkDateFormat() bool {
 	chinaFormat := now.Format("2006-01-02")
 	usFormat := now.Format("01/02/2006")
 
-	// 匹配国内格式且不匹配美国格式
+	// Match China format and not match US format
 	return localFormatted == chinaFormat && localFormatted != usFormat
 }

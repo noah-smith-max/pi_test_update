@@ -48,7 +48,7 @@ func main() {
 
 	procs, tasks := assembleTask(info, config)
 	pm.Finish(func() {
-		fmt.Printf("Pi complete! cost time: %.2f 秒\n", time.Since(common.StartTime).Seconds())
+		fmt.Printf("Pi complete! cost time: %.2f seconds\n", time.Since(common.StartTime).Seconds())
 		quit <- true
 	}, info, tasks)
 

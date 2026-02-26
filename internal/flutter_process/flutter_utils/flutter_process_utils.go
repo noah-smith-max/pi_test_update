@@ -10,26 +10,26 @@ import (
 	"strings"
 )
 
-// CheckFlutterInstallation 检查Flutter安装状态
+// CheckFlutterInstallation checks Flutter installation status
 func CheckFlutterInstallation(version string) (*common.FlutterInstallationStatus, error) {
-	// 获取下载目录
+	// Get download directory
 	downloadPath := utils.GetDownloadDirectory("flutter")
 
 	fvmInstallationPath := ""
 	installationPath := ""
 	isInstalled := false
 	needCheckPath := false
-	// 1. 检查PATH环境变量
+	// 1. Check PATH environment variable
 	pathEnv := os.Getenv("PATH")
-	// 使用filepath.SplitList处理跨平台的PATH分隔符
+	// Use filepath.SplitList to handle cross-platform PATH separators
 	pathDirs := filepath.SplitList(pathEnv)
 	flutterNeedHomeEnv := ""
 	for _, dir := range pathDirs {
-		// Skip当前目录 "."
+		// Skip current directory "."
 		if dir == "." || dir == "" {
 			continue
 		}
-		// 根据操作系统类型选择检查flutter.bat(Windows)或flutter(Mac/Linux)
+		// Select flutter.bat (Windows) or flutter (Mac/Linux) based on operating system type
 		isInstalled, installationPath = checkInstall(dir, version)
 		if isInstalled {
 			flutterNeedHomeEnv = filepath.Dir(dir)
@@ -46,18 +46,18 @@ func CheckFlutterInstallation(version string) (*common.FlutterInstallationStatus
 		}
 	}
 
-	// 2. 检查默认位置
+	// 2. Check default location
 	if !isInstalled {
-		// Check是否已安装（默认位置）
+		// Check if installed (default location)
 		defalutPath := filepath.Join(downloadPath, version, "bin")
 		needCheckPath = true
 		flutterNeedHomeEnv = filepath.Join(downloadPath, version)
 		isInstalled, installationPath = checkInstall(defalutPath, version)
 	}
 
-	// 3. 检查FVM位置
+	// 3. Check FVM location
 	if !isInstalled {
-		// FVM通常安装在用户目录的.fvm/versions/下
+		// FVM is usually installed in user directory under .fvm/versions/
 		userHome, err := os.UserHomeDir()
 		if err == nil {
 			fvmInstallationPath = filepath.Join(userHome, ".fvm", "versions", version, "bin")
@@ -88,32 +88,32 @@ func checkInstall(dir string, version string) (isInstalled bool, installationPat
 	if _, err := os.Stat(flutterExe); err == nil {
 		flutterRootDir := filepath.Dir(dir)
 
-		// 1. 检查根目录的version文件
+		// 1. Check version file in root directory
 		versionFilePath := filepath.Join(flutterRootDir, "version")
 
-		// Checkversion文件是否存在
+		// Check if version file exists
 		if _, err := os.Stat(versionFilePath); err == nil {
-			// 读取version文件内容
+			// Read version file content
 			versionContent, err := os.ReadFile(versionFilePath)
 			if err == nil {
-				// 去除版本号中的空白字符
+				// Remove whitespace characters from version number
 				versionStr := strings.TrimSpace(string(versionContent))
-				// Check版本是否匹配
+				// Check if version matches
 				if strings.Contains(versionStr, version) {
 					isInstalled = true
 					installationPath = dir
 				}
 			}
 		} else {
-			// 2. 如果根目录version文件不存在，检查.dart_tool/version文件
+			// 2. If root directory version file doesn't exist, check .dart_tool/version file
 			dartToolVersionPath := filepath.Join(flutterRootDir, ".dart_tool", "version")
 			if _, err := os.Stat(dartToolVersionPath); err == nil {
-				// 读取.dart_tool/version文件内容
+				// Read .dart_tool/version file content
 				versionContent, err := os.ReadFile(dartToolVersionPath)
 				if err == nil {
-					// 去除版本号中的空白字符
+					// Remove whitespace characters from version number
 					versionStr := strings.TrimSpace(string(versionContent))
-					// Check版本是否匹配
+					// Check if version matches
 					if strings.Contains(versionStr, version) {
 						isInstalled = true
 						installationPath = dir
@@ -125,17 +125,17 @@ func checkInstall(dir string, version string) (isInstalled bool, installationPat
 	return isInstalled, installationPath
 }
 
-// ProcessFlutterPackage 处理Flutter压缩包
+// ProcessFlutterPackage processes Flutter compressed package
 func ProcessFlutterPackage(downloadPath string, fileName string, flutterVersion string) (string, error) {
 	zipFilePath := filepath.Join(downloadPath, fileName)
-	// 使用通用解压方法解压并确保目录名正确
-	common.Log.Infof("开始解压Flutter包到: %s\n", downloadPath)
+	// Use common unzip method to extract and ensure correct directory name
+	common.Log.Infof("Starting to extract Flutter package to: %s\n", downloadPath)
 	contentDir, err := utils.UnzipTarAndEnsureDirectoryName(zipFilePath, downloadPath, flutterVersion, true)
 	if err != nil {
-		return "", fmt.Errorf("解压Flutter包失败: %v", err)
+		return "", fmt.Errorf("Failed to extract Flutter package: %v", err)
 	}
 	result := filepath.Join(downloadPath, flutterVersion)
-	common.Log.Infof("Flutter包处理完成，内容目录: %s\n", contentDir)
+	common.Log.Infof("Flutter package processing completed, content directory: %s\n", contentDir)
 	return result, nil
 }
 
@@ -147,16 +147,16 @@ func CheckFlutterVersion() (bool, error) {
 		flutterCmd = filepath.Join(flutterHome, "bin", "flutter.bat")
 	} else {
 		flutterCmd = filepath.Join(flutterHome, "bin", "flutter")
-		// 为非Windows系统的flutter可执行文件添加运行权限
+		// Add execution permission to flutter executable for non-Windows systems
 		if err := os.Chmod(flutterCmd, 0755); err != nil {
-			common.Log.Errorf("为flutter可执行文件添加运行权限失败: %v\n", err)
+			common.Log.Errorf("Failed to add execution permission to flutter executable: %v\n", err)
 		} else {
-			common.Log.Infof("为flutter可执行文件添加运行权限成功: %s\n", flutterCmd)
+			common.Log.Infof("Successfully added execution permission to flutter executable: %s\n", flutterCmd)
 		}
 	}
 	proxyEnv := make(map[string]string)
 	if common.CheckIsChina() && common.GlobalProxyInfo.IsActive && common.GlobalProxyInfo.Address != "" {
-		common.Log.Infof("为当前命令设置git代理: %s\n", common.GlobalProxyInfo.Address)
+		common.Log.Infof("Setting git proxy for current command: %s\n", common.GlobalProxyInfo.Address)
 		proxyEnv["GIT_HTTP_PROXY"] = common.GlobalProxyInfo.Address
 		proxyEnv["GIT_HTTPS_PROXY"] = common.GlobalProxyInfo.Address
 		proxyEnv["HTTP_PROXY"] = common.GlobalProxyInfo.Address
@@ -179,7 +179,7 @@ func CheckFlutterVersion() (bool, error) {
 	return false, nil
 }
 
-// DependencyConflict 表示依赖冲突信息
+// DependencyConflict represents dependency conflict information
 type DependencyConflict struct {
 	PackageName    string
 	PackageVersion string
@@ -187,19 +187,19 @@ type DependencyConflict struct {
 	DependencyVer  string
 }
 
-// checkFailResult 检查构建失败结果，提取 SDK 版本要求或依赖冲突
-// 返回是否匹配到版本要求，以及提取的 SDK 类型和版本号
+// checkFailResult checks build failure result, extracts SDK version requirements or dependency conflicts
+// Returns whether version requirement was matched, and extracted SDK type and version number
 func checkFailResult(result string) bool {
-	// 查找 "SDK version" 模式
-	// 例如: "requires SDK version >=2.17.6 <4.0.0"
+	// Look for "SDK version" pattern
+	// Example: "requires SDK version >=2.17.6 <4.0.0"
 	if idx := strings.Index(result, "which requires SDK version"); idx != -1 {
-		// 提取 SDK version 后面的内容
+		// Extract content after SDK version
 		subStr := result[idx+len("which requires SDK version"):]
 		subStr = strings.TrimSpace(subStr)
 
-		// 查找版本号范围，格式如: >=2.17.6 <4.0.0
-		// 使用正则表达式匹配版本号
-		// 匹配 >=x.x.x 格式的版本号
+		// Look for version number range, format like: >=2.17.6 <4.0.0
+		// Use regular expression to match version number
+		// Match version number in >=x.x.x format
 		re := regexp.MustCompile(`>=([0-9]+\.[0-9]+\.[0-9]+)`)
 		matches := re.FindStringSubmatch(subStr)
 		if len(matches) >= 2 {
@@ -209,15 +209,15 @@ func checkFailResult(result string) bool {
 		}
 	}
 
-	// 查找依赖冲突模式
-	// 例如: "flutter_localizations from sdk depends on meta 1.15.0 and anthropic_sdk_dart ^0.2.1 depends on meta ^1.16.0"
+	// Look for dependency conflict pattern
+	// Example: "flutter_localizations from sdk depends on meta 1.15.0 and anthropic_sdk_dart ^0.2.1 depends on meta ^1.16.0"
 	if pkgName, pkgVersion := extractDependencyConflicts(result); pkgName != "" {
-		// 根据 package 版本查找最低兼容的 Flutter 版本
+		// Find minimum compatible Flutter version based on package version
 		resolver := NewFlutterVersionResolver()
 		minFlutterVersion := resolver.FindMinimumFlutterVersion(pkgName, pkgVersion)
 		if minFlutterVersion != "" {
 			common.OutputProject.Flutter.FlutterVersion = minFlutterVersion
-			common.Log.Infof("检测到依赖冲突，推荐 Flutter 版本: %s (基于 %s %s)",
+			common.Log.Infof("Detected dependency conflict, recommended Flutter version: %s (based on %s %s)",
 				minFlutterVersion, pkgName, pkgVersion)
 		}
 		return true
@@ -226,12 +226,12 @@ func checkFailResult(result string) bool {
 	return false
 }
 
-// extractDependencyConflicts 从构建结果中提取依赖冲突信息
-// 匹配 and 后面的内容，返回 dependencyName 和 version（去掉^符号）
+// extractDependencyConflicts extracts dependency conflict information from build result
+// Matches content after "and", returns dependencyName and version (removing ^ symbol)
 func extractDependencyConflicts(result string) (string, string) {
-	// 匹配模式: "... and package version depends on dependency version"
-	// 例如: "flutter_localizations from sdk depends on meta 1.15.0 and anthropic_sdk_dart ^0.2.1 depends on meta ^1.16.0"
-	// 提取 and 后面的 depends on 的 dependency 和 version: meta ^1.16.0
+	// Match pattern: "... and package version depends on dependency version"
+	// Example: "flutter_localizations from sdk depends on meta 1.15.0 and anthropic_sdk_dart ^0.2.1 depends on meta ^1.16.0"
+	// Extract dependency and version after "and depends on": meta ^1.16.0
 	re := regexp.MustCompile(`from\s+sdk\s+depends\s+on\s+\S+\s+\S+\s+and\s+\S+\s+\S+\s+depends\s+on\s+(\S+)\s+(\S+)`)
 	matches := re.FindStringSubmatch(result)
 

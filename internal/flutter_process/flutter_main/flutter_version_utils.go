@@ -1,10 +1,10 @@
 package flutter_main
 
-// GetCompileSdkAndNdkByFlutterVersion 根据5位数的Flutter版本号获取对应的compile_sdk和ndk版本
-// 返回值: [compile_sdk, ndk]，如果没有ndk则返回空字符串
-// 版本号格式说明：例如 32402 表示 3.24.2，数字格式为 XX.XX.XX
+// GetCompileSdkAndNdkByFlutterVersion gets corresponding compile_sdk and ndk versions based on 5-digit Flutter version number
+// Returns: [compile_sdk, ndk], returns empty string if no ndk
+// Version format explanation: e.g., 32402 represents 3.24.2, format is XX.XX.XX
 func GetCompileSdkAndNdkByFlutterVersion(flutterVersion int) (string, string) {
-	// 使用倒序判断提高效率，从最新版本开始比较
+	// Use reverse order judgment to improve efficiency, start comparing from the latest version
 	sdkVersion := ""
 	ndkVersion := ""
 	if flutterVersion >= 33502 {

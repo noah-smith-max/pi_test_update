@@ -13,14 +13,14 @@ func FlutterConfig(dir string, extraInfo map[string]string) error {
 	updated := false
 	flutterHome := common.CmdExtra[common.FlutterHomeEnv]
 	//  d:\piData\flutter\3.0.0
-	// 将flutterHome临时添加到Path环境变量中，放在前面以提高优先级
+	// Temporarily add flutterHome to Path environment variable, place at the front to increase priority
 	common.Log.Infof("flutterHome:%s\n", flutterHome)
 	if flutterHome != "" {
-		// 使用filepath.Join构建路径，避免转义序列问题
+		// Use filepath.Join to build path, avoid escape sequence issues
 		flutterBinPath := filepath.Join(flutterHome, "bin")
-		// 使用utils包中的方法添加路径到PATH环境变量
+		// Use method from utils package to add path to PATH environment variable
 		if err = utils.AddToPathEnvVariable(flutterBinPath); err != nil {
-			common.Log.Errorf("添加Flutter SDK路径到PATH环境变量失败: %v\n", err)
+			common.Log.Errorf("Failed to add Flutter SDK path to PATH environment variable: %v\n", err)
 		}
 	}
 
@@ -33,27 +33,27 @@ func FlutterConfig(dir string, extraInfo map[string]string) error {
 	// if common.CheckIsChina() {
 	// 	isMirrorChanged := false
 
-	// 	// CheckPUB_HOSTED_URL环境变量是否存在
+	// 	// Check if PUB_HOSTED_URL environment variable exists
 	// 	if os.Getenv("PUB_HOSTED_URL") == "" {
-	// 		// Temporarily设置环境变量（当前进程有效）
+	// 		// Temporarily set environment variable (effective for current process)
 	// 		os.Setenv("PUB_HOSTED_URL", "https://pub.flutter-io.cn")
-	// 		// 永久设置环境变量（重启后仍然有效）
+	// 		// Permanently set environment variable (effective after restart)
 	// 		utils.AddEnvironmentVariable("PUB_HOSTED_URL", "https://pub.flutter-io.cn")
 	// 		isMirrorChanged = true
 	// 	}
 
-	// 	// CheckFLUTTER_STORAGE_BASE_URL环境变量是否存在
+	// 	// Check if FLUTTER_STORAGE_BASE_URL environment variable exists
 	// 	if os.Getenv("FLUTTER_STORAGE_BASE_URL") == "" {
-	// 		// Temporarily设置环境变量（当前进程有效）
+	// 		// Temporarily set environment variable (effective for current process)
 	// 		os.Setenv("FLUTTER_STORAGE_BASE_URL", "https://storage.flutter-io.cn")
-	// 		// 永久设置环境变量（重启后仍然有效）
+	// 		// Permanently set environment variable (effective after restart)
 	// 		utils.AddEnvironmentVariable("FLUTTER_STORAGE_BASE_URL", "https://storage.flutter-io.cn")
 	// 		isMirrorChanged = true
 	// 	}
 	// 	utils.PrintConfig("Flutter Rep Mirror", isMirrorChanged)
 	// }
 
-	// 为项目根目录添加flutter可运行命令，方便用户执行flutter pub get等操作
+	// Add flutter executable command to project root directory for user convenience (e.g., flutter pub get)
 	if flutterHome != "" {
 		if updated, err = flutter_utils.CreateFlutterCommand(dir, flutterHome); err != nil {
 			return err

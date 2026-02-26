@@ -101,35 +101,35 @@ func FlutterProcess(rootDir string) (result *common.ProcessResult, err error) {
 			common.Log.Errorf("Failed to save Flutter download task: %v\n", err)
 		} else {
 			common.Log.Infof("Flutter download task saved to: %s\n", taskFilePath)
-			common.Log.Infof("准备下载: %s\n", downloadTask.FileName)
-			common.Log.Infof("目标路径: %s\n", downloadTask.DownloadPath)
-			common.Log.Infof("可用下载源数量: %d\n", len(downloadUrls))
+			common.Log.Infof("Preparing to download: %s\n", downloadTask.FileName)
+			common.Log.Infof("Target path: %s\n", downloadTask.DownloadPath)
+			common.Log.Infof("Number of available download sources: %d\n", len(downloadUrls))
 
-			// 开始下载
+			// Start downloading
 			err := utils.StartDownload(downloadTask)
 			if err != nil {
-				common.Log.Errorf("Flutter下载失败: %v\n", err)
+				common.Log.Errorf("Flutter download failed: %v\n", err)
 				return result, err
 			} else {
-				common.Log.Infof("Flutter下载成功\n")
+				common.Log.Infof("Flutter download successful\n")
 				flutterPath, err := flutter_utils.ProcessFlutterPackage(downloadTask.DownloadPath,
 					downloadTask.FileName, flutterVersion)
 				if err != nil {
-					common.Log.Errorf("处理Flutter下载文件失败: %v\n", err)
+					common.Log.Errorf("Failed to process Flutter download file: %v\n", err)
 					return result, err
 				} else {
 					utils.AddFlutterHomeToCmdExtra(flutterPath)
 					result.Paths = append(result.Paths, flutterPath)
-					common.Log.Infof("处理Flutter下载文件成功: %+v\n", flutterPath)
+					common.Log.Infof("Flutter download file processed successfully: %+v\n", flutterPath)
 					utils.PrintInstall("Flutter", flutterVersion)
 
-					// 在macOS环境下，为Flutter可执行文件添加运行权限
+					// On macOS, add execution permission to Flutter executable
 					if runtime.GOOS == "darwin" {
 						flutterBinPath := filepath.Join(flutterPath, "bin", "flutter")
 						if err := os.Chmod(flutterBinPath, 0755); err != nil {
-							common.Log.Errorf("为Flutter可执行文件添加运行权限失败: %v\n", err)
+							common.Log.Errorf("Failed to add execution permission to Flutter executable: %v\n", err)
 						} else {
-							common.Log.Infof("为Flutter可执行文件添加运行权限成功: %s\n", flutterBinPath)
+							common.Log.Infof("Successfully added execution permission to Flutter executable: %s\n", flutterBinPath)
 						}
 					}
 				}

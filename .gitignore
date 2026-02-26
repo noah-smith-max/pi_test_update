@@ -4,3 +4,6 @@ scripts/extract_release_downloads.sh
 scripts/extract_release_downloads_cn.sh
 scripts/copy_version_json.sh
 /scripts/output
+/build
+/internal/flutter_process/scripts
+/internal/flutter_process/test
