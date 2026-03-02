@@ -23,10 +23,11 @@ Detect version information for:
 - build the project from source code.
 
 ## Download 
-- download pre-built binaries `pi` from [Releases](https://github.com/noah-smith-max/pi_project/releases);
-- unzip (macOS: add execute permission with `chmod +x pi`);
+- download pre-built binaries `pi` or `pi.exe` from [Releases](https://github.com/noah-smith-max/pi_project/releases);
+- (macOS: add execute permission with `chmod +x pi`, Right-click and choose Open to allow it once);
 
 ## Usage
+- run `pi --help` to show help.
 - run `pi detect /path/to/your/project` to detect project dependencies.
 - run `pi /path/to/your/project` to download sdk and configure project.
 - run `pi build /path/to/your/project` to build the project from source code.

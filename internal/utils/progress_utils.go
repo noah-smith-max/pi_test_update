@@ -23,7 +23,6 @@ func (pd *ProgressDisplay) StartUnzipProgress(processedFiles *int, totalFiles in
 		for {
 			select {
 			case <-pd.done:
-				// Print final progress before stopping
 				return
 			default:
 				if totalFiles > 1 {
